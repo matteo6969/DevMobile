@@ -59,7 +59,7 @@ fun SearchScreen(onDrinkClick: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         Text("Recherche", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 40.dp, bottom = 16.dp))
 
-        
+
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
