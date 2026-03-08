@@ -18,6 +18,9 @@ interface ApiService {
 
     @GET("lookup.php")
     suspend fun getDrinkById(@Query("i") id: String): DrinkResponse
+
+    @GET("search.php")
+    suspend fun searchCocktailsByName(@Query("s") name: String): DrinkResponse
 }
 
 // 2. Le Manager Réseau (L'objet qui gère la connexion)

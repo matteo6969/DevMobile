@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
@@ -68,6 +69,17 @@ class MainActivity : ComponentActivity() {
                                 onClick = { navController.navigate("list") },
                                 icon = { Icon(Icons.Default.List, contentDescription = "Menu") },
                                 label = { Text("Menu") },
+                                colors = NavigationBarItemDefaults.colors(
+                                    unselectedIconColor = appleIconUnselected, unselectedTextColor = appleIconUnselected,
+                                    selectedIconColor = appleIconSelected, selectedTextColor = appleIconSelected,
+                                    indicatorColor = Color.Transparent
+                                )
+                            )
+                            NavigationBarItem(
+                                selected = false,
+                                onClick = { navController.navigate("search") },
+                                icon = { Icon(Icons.Default.Search, contentDescription = "Recherche") },
+                                label = { Text("Rechercher") },
                                 colors = NavigationBarItemDefaults.colors(
                                     unselectedIconColor = appleIconUnselected, unselectedTextColor = appleIconUnselected,
                                     selectedIconColor = appleIconSelected, selectedTextColor = appleIconSelected,
@@ -153,7 +165,14 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = { navController.popBackStack() }
                             )
                         }
-
+                        // NOUVELLE PAGE : L'écran de recherche
+                        composable("search") {
+                            SearchScreen(
+                                onDrinkClick = { drinkId ->
+                                    navController.navigate("detail/$drinkId")
+                                }
+                            )
+                        }
                         // Page 5 : L'écran des Favoris
                         composable("favorites") {
                             FavoritesScreen(
