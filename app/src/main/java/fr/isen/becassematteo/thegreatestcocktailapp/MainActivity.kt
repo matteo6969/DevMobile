@@ -95,22 +95,18 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
 
-                        // Page 1 : L'écran Accueil (Cocktail aléatoire)
+                        // Page 1 : L'écran Accueil (Cocktail aléatoire via API)
                         composable("random") {
-                            // On retient un ID aléatoire au chargement de l'écran
-                            var randomCocktailId by remember {
-                                mutableStateOf(FakeDatabase.cocktails.random().id)
-                            }
+                            // Ce compteur va forcer l'API à se relancer quand on clique sur rafraîchir
+                            var refreshTrigger by remember { mutableStateOf(0) }
 
                             DetailCocktailScreen(
-                                cocktailId = randomCocktailId,
-                                title = "The Greatest Cocktail App", // Le titre en haut !
-                                showRefresh = true, // On active l'icône de rafraîchissement
-                                onRefreshClick = {
-                                    // Au clic, on tire un nouveau cocktail au hasard !
-                                    randomCocktailId = FakeDatabase.cocktails.random().id
-                                },
-                                onBackClick = null // Pas de flèche retour sur l'accueil
+                                cocktailId = "random_cocktail", // Mot clé spécial
+                                title = "The Greatest Cocktail App",
+                                showRefresh = true,
+                                onRefreshClick = { refreshTrigger++ }, // Fait +1, ce qui relance l'API !
+                                onBackClick = null,
+                                refreshTrigger = refreshTrigger
                             )
                         }
 
@@ -143,7 +139,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // Page 4 : L'écran détail CLASSIQUE (depuis la liste)
+                        // Page 4 : L'écran détail CLASSIQUE
                         composable(
                             route = "detail/{cocktailId}",
                             arguments = listOf(navArgument("cocktailId") { type = NavType.StringType })
@@ -152,17 +148,19 @@ class MainActivity : ComponentActivity() {
 
                             DetailCocktailScreen(
                                 cocktailId = cocktailId,
-                                title = "", // Pas de titre spécifique, on laisse vide
-                                showRefresh = false, // Pas de bouton rafraîchir ici
-                                onBackClick = { navController.popBackStack() } // On remet la flèche retour
+                                title = "",
+                                showRefresh = false,
+                                onBackClick = { navController.popBackStack() }
                             )
                         }
 
-                        // Page 5 : Favoris
+                        // Page 5 : L'écran des Favoris
                         composable("favorites") {
-                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Page Favoris (Prochaine étape !)")
-                            }
+                            FavoritesScreen(
+                                onDrinkClick = { drinkId ->
+                                    navController.navigate("detail/$drinkId")
+                                }
+                            )
                         }
                     }
                 }
