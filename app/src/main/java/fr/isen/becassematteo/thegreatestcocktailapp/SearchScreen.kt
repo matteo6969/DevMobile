@@ -32,12 +32,12 @@ fun SearchScreen(onDrinkClick: (String) -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<DrinkDto>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
-    var hasSearched by remember { mutableStateOf(false) } // Pour savoir si on affiche "Aucun résultat"
+    var hasSearched by remember { mutableStateOf(false) }
 
     val coroutineScope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    // Fonction pour lancer la recherche
+
     fun performSearch() {
         if (searchQuery.isNotBlank()) {
             coroutineScope.launch {
@@ -50,7 +50,7 @@ fun SearchScreen(onDrinkClick: (String) -> Unit) {
                     e.printStackTrace()
                 } finally {
                     isLoading = false
-                    focusManager.clearFocus() // Cache le clavier
+                    focusManager.clearFocus()
                 }
             }
         }
@@ -59,7 +59,7 @@ fun SearchScreen(onDrinkClick: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         Text("Recherche", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(start = 24.dp, top = 40.dp, bottom = 16.dp))
 
-        // La barre de recherche style Apple
+        
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },

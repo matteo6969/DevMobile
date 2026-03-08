@@ -36,20 +36,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TheGreatestCocktailAppTheme {
-                // Le chef d'orchestre de la navigation
                 val navController = rememberNavController()
                 val appleSurface = Color(0xFF1C1C1E)
                 val appleIconSelected = Color.White
                 val appleIconUnselected = Color.Gray
 
                 Scaffold(
-                    containerColor = Color.Black, // Le fond global de l'application
+                    containerColor = Color.Black,
                     bottomBar = {
-                        // On crée une barre flottante arrondie
                         NavigationBar(
                             modifier = Modifier
-                                .padding(horizontal = 24.dp, vertical = 16.dp) // La détache des bords
-                                .clip(RoundedCornerShape(30.dp)), // La coupe en pilule
+                                .padding(horizontal = 24.dp, vertical = 16.dp)
+                                .clip(RoundedCornerShape(30.dp)),
                             containerColor = appleSurface,
                             tonalElevation = 0.dp
                         ) {
@@ -100,7 +98,6 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    // LE NAVHOST
                     NavHost(
                         navController = navController,
                         startDestination = "random",
@@ -109,14 +106,13 @@ class MainActivity : ComponentActivity() {
 
                         // Page 1 : L'écran Accueil (Cocktail aléatoire via API)
                         composable("random") {
-                            // Ce compteur va forcer l'API à se relancer quand on clique sur rafraîchir
                             var refreshTrigger by remember { mutableStateOf(0) }
 
                             DetailCocktailScreen(
-                                cocktailId = "random_cocktail", // Mot clé spécial
+                                cocktailId = "random_cocktail",
                                 title = "The Greatest Cocktail App",
                                 showRefresh = true,
-                                onRefreshClick = { refreshTrigger++ }, // Fait +1, ce qui relance l'API !
+                                onRefreshClick = { refreshTrigger++ },
                                 onBackClick = null,
                                 refreshTrigger = refreshTrigger
                             )
@@ -125,8 +121,6 @@ class MainActivity : ComponentActivity() {
                         // Page 2 : La liste des catégories
                         composable("list") {
                             CategoriesScreen(onCategoryClick = { categoryClicked ->
-                                // LE CORRECTIF EST ICI : On "encode" le texte pour cacher les "/"
-                                // "Other / Unknown" va devenir "Other+%2F+Unknown"
                                 val encodedCategory = java.net.URLEncoder.encode(categoryClicked, "UTF-8")
                                 navController.navigate("drinks/$encodedCategory")
                             })
@@ -137,10 +131,8 @@ class MainActivity : ComponentActivity() {
                             route = "drinks/{categoryName}",
                             arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
                         ) { backStackEntry ->
-                            // On récupère le texte encodé ("Other+%2F+Unknown")
                             val encodedCategory = backStackEntry.arguments?.getString("categoryName") ?: "Unknown"
 
-                            // LE CORRECTIF EST ICI : On "décode" le texte pour retrouver le vrai nom ("Other / Unknown")
                             val category = java.net.URLDecoder.decode(encodedCategory, "UTF-8")
 
                             DrinksListScreen(
@@ -165,7 +157,7 @@ class MainActivity : ComponentActivity() {
                                 onBackClick = { navController.popBackStack() }
                             )
                         }
-                        // NOUVELLE PAGE : L'écran de recherche
+                        // Page 5 : L'écran de recherche
                         composable("search") {
                             SearchScreen(
                                 onDrinkClick = { drinkId ->
@@ -173,7 +165,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-                        // Page 5 : L'écran des Favoris
+                        // Page 6 : L'écran des Favoris
                         composable("favorites") {
                             FavoritesScreen(
                                 onDrinkClick = { drinkId ->

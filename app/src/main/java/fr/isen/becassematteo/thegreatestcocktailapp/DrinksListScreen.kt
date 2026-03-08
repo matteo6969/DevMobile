@@ -25,7 +25,6 @@ fun DrinksListScreen(categoryName: String, onDrinkClick: (String) -> Unit) {
     var drinks by remember { mutableStateOf<List<FilterDto>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
-    // Appel API pour filtrer les cocktails
     LaunchedEffect(categoryName) {
         try {
             val response = NetworkManager.api.getDrinksByCategory(categoryName)
@@ -52,12 +51,11 @@ fun DrinksListScreen(categoryName: String, onDrinkClick: (String) -> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onDrinkClick(drink.idDrink) } // Vrai ID de l'API
+                            .clickable { onDrinkClick(drink.idDrink) }
                             .background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Vraie image chargée avec Coil !
                         AsyncImage(
                             model = drink.strDrinkThumb,
                             contentDescription = null,

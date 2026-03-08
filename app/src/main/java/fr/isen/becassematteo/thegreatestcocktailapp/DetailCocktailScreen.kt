@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage // NOUVEAU : Pour les images internet
+import coil.compose.AsyncImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,16 +34,14 @@ fun DetailCocktailScreen(
     showRefresh: Boolean = false,
     onRefreshClick: () -> Unit = {},
     onBackClick: (() -> Unit)? = null,
-    refreshTrigger: Int = 0 // Permet de forcer le rechargement sur la page d'accueil
+    refreshTrigger: Int = 0
 ) {
     val context = LocalContext.current
     var isFavorite by remember { mutableStateOf(false) }
 
-    // NOUVEAU : On gère les vraies données de l'API
     var cocktail by remember { mutableStateOf<DrinkDto?>(null) }
     var isLoading by remember { mutableStateOf(true) } // Roue de chargement
 
-    // L'appel internet se fait ici en arrière-plan
     LaunchedEffect(cocktailId, refreshTrigger) {
         isLoading = true
         try {
@@ -57,7 +55,7 @@ fun DetailCocktailScreen(
                 isFavorite = FavoriteManager.isFavorite(context, cocktail!!.idDrink)
             }
         } catch (e: Exception) {
-            e.printStackTrace() // S'il y a un bug internet, on l'écrit dans les logs
+            e.printStackTrace()
         } finally {
             isLoading = false
         }
@@ -89,14 +87,12 @@ fun DetailCocktailScreen(
                     IconButton(onClick = {
                         if (cocktail != null) {
                             if (isFavorite) {
-                                // Si c'est déjà un favori, on le retire de la mémoire
                                 FavoriteManager.removeFavorite(context, cocktail!!.idDrink)
                             } else {
-                                // Sinon on l'ajoute
                                 val fav = FavoriteCocktail(cocktail!!.idDrink, cocktail!!.strDrink, cocktail!!.strDrinkThumb ?: "")
                                 FavoriteManager.addFavorite(context, fav)
                             }
-                            isFavorite = !isFavorite // On inverse l'état visuel du cœur
+                            isFavorite = !isFavorite
                         }
                     }) {
                         Icon(
@@ -110,7 +106,6 @@ fun DetailCocktailScreen(
         }
     ) { innerPadding ->
 
-        // PENDANT LE CHARGEMENT : On affiche une roue qui tourne
         if (isLoading) {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding).background(darkPurpleBackground), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Color.White)
@@ -118,7 +113,6 @@ fun DetailCocktailScreen(
             return@Scaffold
         }
 
-        // SI L'API NE TROUVE RIEN
         if (cocktail == null) {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding).background(darkPurpleBackground), contentAlignment = Alignment.Center) {
                 Text("Cocktail introuvable (Vérifiez internet)", color = Color.White)
@@ -126,7 +120,6 @@ fun DetailCocktailScreen(
             return@Scaffold
         }
 
-        // On nettoie la liste des ingrédients reçus par l'API
         val ingredientsList = listOfNotNull(
             cocktail!!.strIngredient1?.let { "$it ${cocktail!!.strMeasure1 ?: ""}" },
             cocktail!!.strIngredient2?.let { "$it ${cocktail!!.strMeasure2 ?: ""}" },
@@ -141,7 +134,6 @@ fun DetailCocktailScreen(
         ) {
             Spacer(modifier = Modifier.height(20.dp))
 
-            // NOUVEAU : AsyncImage télécharge l'image depuis internet !
             AsyncImage(
                 model = cocktail!!.strDrinkThumb,
                 contentDescription = null,

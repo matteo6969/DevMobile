@@ -22,7 +22,6 @@ fun CategoriesScreen(onCategoryClick: (String) -> Unit) {
     var categories by remember { mutableStateOf<List<String>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
 
-    // Appel API pour récupérer les catégories
     LaunchedEffect(Unit) {
         try {
             val response = NetworkManager.api.getCategories()

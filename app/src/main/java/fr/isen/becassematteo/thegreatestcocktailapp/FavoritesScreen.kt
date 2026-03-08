@@ -25,7 +25,6 @@ import coil.compose.AsyncImage
 fun FavoritesScreen(onDrinkClick: (String) -> Unit) {
     val context = LocalContext.current
 
-    // On charge les favoris depuis la mémoire
     var favorites by remember { mutableStateOf(FavoriteManager.getFavorites(context)) }
 
     Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -41,7 +40,7 @@ fun FavoritesScreen(onDrinkClick: (String) -> Unit) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onDrinkClick(drink.idDrink) } // Redirige vers le détail
+                            .clickable { onDrinkClick(drink.idDrink) }
                             .background(Color(0xFF1C1C1E), RoundedCornerShape(20.dp))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
