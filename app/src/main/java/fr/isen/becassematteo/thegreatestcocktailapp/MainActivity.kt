@@ -5,82 +5,163 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import fr.isen.becassematteo.thegreatestcocktailapp.ui.theme.TheGreatestCocktailAppTheme
-import fr.isen.becassematteo.thegreatestcocktailapp.DetailCocktailScreen
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             TheGreatestCocktailAppTheme {
-                // Création du contrôleur de navigation
+                // Le chef d'orchestre de la navigation
                 val navController = rememberNavController()
+                val appleSurface = Color(0xFF1C1C1E)
+                val appleIconSelected = Color.White
+                val appleIconUnselected = Color.Gray
 
                 Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    // Barre de navigation en bas (Optionnel mais pratique pour tester)
+                    containerColor = Color.Black, // Le fond global de l'application
                     bottomBar = {
-                        NavigationBar {
+                        // On crée une barre flottante arrondie
+                        NavigationBar(
+                            modifier = Modifier
+                                .padding(horizontal = 24.dp, vertical = 16.dp) // La détache des bords
+                                .clip(RoundedCornerShape(30.dp)), // La coupe en pilule
+                            containerColor = appleSurface,
+                            tonalElevation = 0.dp
+                        ) {
                             NavigationBarItem(
                                 selected = false,
                                 onClick = { navController.navigate("random") },
-                                icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                                label = { Text("Random") }
+                                icon = { Icon(Icons.Default.Home, contentDescription = "Accueil") },
+                                label = { Text("Accueil") },
+                                colors = NavigationBarItemDefaults.colors(
+                                    unselectedIconColor = appleIconUnselected, unselectedTextColor = appleIconUnselected,
+                                    selectedIconColor = appleIconSelected, selectedTextColor = appleIconSelected,
+                                    indicatorColor = Color.Transparent // Enlève la bulle moche par défaut
+                                )
                             )
                             NavigationBarItem(
                                 selected = false,
                                 onClick = { navController.navigate("list") },
-                                icon = { Icon(Icons.Default.List, contentDescription = null) },
-                                label = { Text("List") }
+                                icon = { Icon(Icons.Default.List, contentDescription = "Menu") },
+                                label = { Text("Menu") },
+                                colors = NavigationBarItemDefaults.colors(
+                                    unselectedIconColor = appleIconUnselected, unselectedTextColor = appleIconUnselected,
+                                    selectedIconColor = appleIconSelected, selectedTextColor = appleIconSelected,
+                                    indicatorColor = Color.Transparent
+                                )
+                            )
+                            NavigationBarItem(
+                                selected = false,
+                                onClick = { navController.navigate("favorites") },
+                                icon = { Icon(Icons.Default.Favorite, contentDescription = "Favoris") },
+                                label = { Text("Favoris") },
+                                colors = NavigationBarItemDefaults.colors(
+                                    unselectedIconColor = appleIconUnselected, unselectedTextColor = appleIconUnselected,
+                                    selectedIconColor = appleIconSelected, selectedTextColor = appleIconSelected,
+                                    indicatorColor = Color.Transparent
+                                )
                             )
                         }
                     }
                 ) { innerPadding ->
-                    // LE NAVHOST : C'est ici qu'on définit les routes
+                    // LE NAVHOST
                     NavHost(
                         navController = navController,
-                        startDestination = "random", // L'écran de démarrage
+                        startDestination = "random",
                         modifier = Modifier.padding(innerPadding)
                     ) {
-                        // Écran 1 : Ton écran de cocktail (Random)
+
+                        // Page 1 : L'écran Accueil (Cocktail aléatoire)
                         composable("random") {
-                            DetailCocktailScreen()
+                            // On retient un ID aléatoire au chargement de l'écran
+                            var randomCocktailId by remember {
+                                mutableStateOf(FakeDatabase.cocktails.random().id)
+                            }
+
+                            DetailCocktailScreen(
+                                cocktailId = randomCocktailId,
+                                title = "The Greatest Cocktail App", // Le titre en haut !
+                                showRefresh = true, // On active l'icône de rafraîchissement
+                                onRefreshClick = {
+                                    // Au clic, on tire un nouveau cocktail au hasard !
+                                    randomCocktailId = FakeDatabase.cocktails.random().id
+                                },
+                                onBackClick = null // Pas de flèche retour sur l'accueil
+                            )
                         }
 
-                        // Écran 2 : Ta nouvelle liste (List)
+                        // Page 2 : La liste des catégories
                         composable("list") {
-                            CategoriesScreen()
+                            CategoriesScreen(onCategoryClick = { categoryClicked ->
+                                // LE CORRECTIF EST ICI : On "encode" le texte pour cacher les "/"
+                                // "Other / Unknown" va devenir "Other+%2F+Unknown"
+                                val encodedCategory = java.net.URLEncoder.encode(categoryClicked, "UTF-8")
+                                navController.navigate("drinks/$encodedCategory")
+                            })
                         }
 
-                        // Écran 3 : Favoris (demandé dans l'énoncé)
+                        // Page 3 : La liste des boissons d'une catégorie
+                        composable(
+                            route = "drinks/{categoryName}",
+                            arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            // On récupère le texte encodé ("Other+%2F+Unknown")
+                            val encodedCategory = backStackEntry.arguments?.getString("categoryName") ?: "Unknown"
+
+                            // LE CORRECTIF EST ICI : On "décode" le texte pour retrouver le vrai nom ("Other / Unknown")
+                            val category = java.net.URLDecoder.decode(encodedCategory, "UTF-8")
+
+                            DrinksListScreen(
+                                categoryName = category,
+                                onDrinkClick = { drinkId ->
+                                    navController.navigate("detail/$drinkId")
+                                }
+                            )
+                        }
+
+                        // Page 4 : L'écran détail CLASSIQUE (depuis la liste)
+                        composable(
+                            route = "detail/{cocktailId}",
+                            arguments = listOf(navArgument("cocktailId") { type = NavType.StringType })
+                        ) { backStackEntry ->
+                            val cocktailId = backStackEntry.arguments?.getString("cocktailId")
+
+                            DetailCocktailScreen(
+                                cocktailId = cocktailId,
+                                title = "", // Pas de titre spécifique, on laisse vide
+                                showRefresh = false, // Pas de bouton rafraîchir ici
+                                onBackClick = { navController.popBackStack() } // On remet la flèche retour
+                            )
+                        }
+
+                        // Page 5 : Favoris
                         composable("favorites") {
-                            // Juste un texte pour l'instant
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Page Favoris (À faire)")
+                                Text("Page Favoris (Prochaine étape !)")
                             }
                         }
                     }
